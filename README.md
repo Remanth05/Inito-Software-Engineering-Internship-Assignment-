@@ -16,8 +16,8 @@ The code uses no platform-specific calls and runs the same way on macOS, Linux, 
 Clone the repository and make sure Python 3.10+ is installed:
 
 ```bash
-git clone <your-public-repo-url>
-cd crash-report-categoriser
+git clone https://github.com/Remanth05/Inito-Software-Engineering-Internship-Assignment-.git
+cd Inito-Software-Engineering-Internship-Assignment-
 python --version
 ```
 
