@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crashcat — Crash Report Categoriser</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">crashcat</span>
+      <span class="brand-sub">weekly crash triage</span>
+    </div>
+    <div class="topbar-actions">
+      <label class="btn btn-primary" for="file-input">Import weekly file</label>
+      <input id="file-input" type="file" accept=".txt,.log" multiple hidden>
+      <button id="reset-btn" class="btn btn-ghost" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="drop-zone" class="drop-zone">
+      <p>
+        Drop <code>reports-week1.txt</code> (or multiple weekly files) here, or click
+        <strong>Import weekly file</strong> to ingest them in order.
+      </p>
+      <span id="upload-status" class="upload-status" aria-live="polite"></span>
+    </section>
+
+    <section id="summary-bar" class="summary-bar hidden"></section>
+
+    <section id="files-strip" class="files-strip hidden"></section>
+
+    <section class="toolbar">
+      <div class="status-tabs" role="tablist" aria-label="Filter by status">
+        <button class="tab active" data-status="all" type="button">All <span id="cnt-all">0</span></button>
+        <button class="tab" data-status="new" type="button">new <span id="cnt-new">0</span></button>
+        <button class="tab" data-status="ongoing" type="button">ongoing <span id="cnt-ongoing">0</span></button>
+        <button class="tab" data-status="back" type="button">back <span id="cnt-back">0</span></button>
+        <button class="tab" data-status="quiet" type="button">quiet <span id="cnt-quiet">0</span></button>
+      </div>
+      <input id="search-input" class="search-input" type="search" placeholder="Filter by ID, title, or exception">
+    </section>
+
+    <div class="workspace">
+      <section class="table-card">
+        <div id="empty-state" class="empty-state">
+          <h2>No reports imported yet</h2>
+          <p>Import a weekly crash report file to group reports into issues and track them across releases.</p>
+        </div>
+        <table id="issues-table" class="issues-table hidden">
+          <thead>
+            <tr>
+              <th class="col-rank">#</th>
+              <th>Issue</th>
+              <th>Status</th>
+              <th class="num" title="current_users × (1 + crash_rate) × (1 + 0.1·log10(reports/users + 1))">Impact</th>
+              <th class="num">This file<br><span class="th-sub">users / reports</span></th>
+              <th class="num">Total<br><span class="th-sub">users / reports</span></th>
+              <th>Releases</th>
+            </tr>
+          </thead>
+          <tbody id="issues-tbody"></tbody>
+        </table>
+      </section>
+
+      <aside id="detail-panel" class="detail-panel hidden" aria-label="Issue details">
+        <div class="detail-header">
+          <div>
+            <div class="detail-id-row">
+              <code id="detail-id"></code>
+              <span id="detail-status" class="pill"></span>
+            </div>
+            <h2 id="detail-title"></h2>
+          </div>
+          <button id="close-detail" class="btn-close" type="button" aria-label="Close detail">&times;</button>
+        </div>
+
+        <div class="detail-tabs">
+          <button class="dtab active" data-dtab="overview" type="button">Overview</button>
+          <button class="dtab" data-dtab="reports" type="button">All reports <span id="detail-report-count"></span></button>
+        </div>
+
+        <div id="dtab-overview" class="detail-body">
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label">Impact score</span>
+              <span id="m-score" class="metric-val"></span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">This file</span>
+              <span id="m-cur" class="metric-val"></span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Cumulative</span>
+              <span id="m-tot" class="metric-val"></span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Crash rate</span>
+              <span id="m-crash" class="metric-val"></span>
+            </div>
+          </div>
+
+          <dl class="meta-list">
+            <div><dt>First seen</dt><dd id="m-first" class="mono"></dd></div>
+            <div><dt>Last seen</dt><dd id="m-last" class="mono"></dd></div>
+            <div><dt>Releases</dt><dd id="m-releases"></dd></div>
+          </dl>
+
+          <div class="section-block">
+            <h3>Reports by file</h3>
+            <div id="weekly-bars" class="weekly-bars"></div>
+          </div>
+
+          <div class="section-block">
+            <h3>Example stack trace</h3>
+            <pre id="example-stack" class="stack"></pre>
+          </div>
+        </div>
+
+        <div id="dtab-reports" class="detail-body hidden">
+          <div class="reports-meta">
+            <span id="reports-showing"></span>
+            <div class="pager">
+              <button id="rep-prev" class="btn btn-sm" type="button">Prev</button>
+              <button id="rep-next" class="btn btn-sm" type="button">Next</button>
+            </div>
+          </div>
+          <div id="reports-list" class="reports-list"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
